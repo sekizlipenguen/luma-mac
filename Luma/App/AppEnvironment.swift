@@ -108,6 +108,7 @@ public final class ScheduleManager: @unchecked Sendable {
             let plist: [String: Any] = [
                 "Label": label,
                 "ProgramArguments": programArguments,
+                "AssociatedBundleIdentifiers": ["dev.luma.app"],
                 "StartInterval": interval,
                 "RunAtLoad": false
             ]

@@ -41981,81 +41981,38 @@
         }
       }
     },
-    "Luma cannot paint a GB label next to every folder in Finder’s list — Apple does not allow that. It can measure the folder you select.": {
+    "Luma measures the folder you select. Finder fills the Size column when Calculate All Sizes is on in view options.": {
       "extractionState": "manual",
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا يستطيع Luma وضع تسمية غيغابايت بجانب كل مجلد في قائمة Finder — أبل لا تسمح بذلك. يمكنه قياس المجلد الذي تحدده."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luma kann in der Finder-Liste kein GB-Label neben jeden Ordner malen — Apple erlaubt das nicht. Es kann den ausgewählten Ordner messen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luma cannot paint a GB label next to every folder in Finder’s list — Apple does not allow that. It can measure the folder you select."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luma no puede poner una etiqueta de GB junto a cada carpeta en la lista de Finder: Apple no lo permite. Sí puede medir la carpeta seleccionada."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luma ne peut pas afficher un libellé Go à côté de chaque dossier dans la liste du Finder — Apple ne le permet pas. Il peut mesurer le dossier sélectionné."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luma non può mettere un’etichetta GB accanto a ogni cartella nell’elenco del Finder — Apple non lo consente. Può misurare la cartella selezionata."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LumaはFinderリストの各フォルダ横にGBラベルを描けません。Appleが許可していません。選択したフォルダは測定できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luma는 Finder 목록의 모든 폴더 옆에 GB 라벨을 그릴 수 없습니다. Apple이 허용하지 않습니다. 선택한 폴더는 측정할 수 있습니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Luma não pode pintar um rótulo de GB ao lado de cada pasta na lista do Finder — a Apple não permite. Ele pode medir a pasta selecionada."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luma не может нарисовать подпись ГБ у каждой папки в списке Finder — Apple этого не разрешает. Можно измерить выбранную папку."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luma, Finder listesindeki her klasörün yanına GB yazamaz — Apple buna izin vermez. Seçtiğin klasörü ölçebilir."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luma 无法在 Finder 列表中给每个文件夹旁画上 GB 标签——苹果不允许。它可以测量你选中的文件夹。"
-          }
-        }
+        "ar": { "stringUnit": { "state": "translated", "value": "يقيس Luma المجلد الذي تحدده. يملأ Finder عمود الحجم عند تفعيل «حساب كل الأحجام» في خيارات العرض." } },
+        "de": { "stringUnit": { "state": "translated", "value": "Luma misst den ausgewählten Ordner. Finder füllt die Größe-Spalte, wenn in den Darstellungsoptionen „Alle Größen berechnen“ aktiv ist." } },
+        "en": { "stringUnit": { "state": "translated", "value": "Luma measures the folder you select. Finder fills the Size column when Calculate All Sizes is on in view options." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Luma mide la carpeta seleccionada. Finder rellena la columna Tamaño si «Calcular todos los tamaños» está activo en las opciones de visualización." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Luma mesure le dossier sélectionné. Le Finder remplit la colonne Taille si « Calculer toutes les tailles » est activé dans les options de présentation." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Luma misura la cartella selezionata. Finder riempie la colonna Dimensione se «Calcola tutte le dimensioni» è attivo nelle opzioni di visualizzazione." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Lumaは選択したフォルダを測定します。表示オプションで「すべてのサイズを計算」がオンなら、Finderがサイズ列を埋めます。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "Luma는 선택한 폴더를 측정합니다. 보기 옵션에서 ‘모든 크기 계산’이 켜져 있으면 Finder가 크기 열을 채웁니다." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "O Luma mede a pasta selecionada. O Finder preenche a coluna Tamanho quando “Calcular todos os tamanhos” está ativo nas opções de visualização." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Luma измеряет выбранную папку. Finder заполняет столбец размера, если в параметрах вида включено «Вычислять все размеры»." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Luma seçtiğin klasörü ölçer. Finder, görüntü seçeneklerinde Tüm boyutları hesapla açıksa Boyut sütununu doldurur." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "Luma 会测量你选中的文件夹。在显示选项中打开“计算所有大小”后，Finder 会填充大小列。" } }
+      }
+    },
+    "The Luma Finder extension is on. It measures the folder you select.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": { "stringUnit": { "state": "translated", "value": "ملحق Finder في Luma مفعّل. يقيس المجلد الذي تحدده." } },
+        "de": { "stringUnit": { "state": "translated", "value": "Die Luma-Finder-Erweiterung ist an. Sie misst den ausgewählten Ordner." } },
+        "en": { "stringUnit": { "state": "translated", "value": "The Luma Finder extension is on. It measures the folder you select." } },
+        "es": { "stringUnit": { "state": "translated", "value": "La extensión de Finder de Luma está activada. Mide la carpeta seleccionada." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "L’extension Finder de Luma est activée. Elle mesure le dossier sélectionné." } },
+        "it": { "stringUnit": { "state": "translated", "value": "L’estensione Finder di Luma è attiva. Misura la cartella selezionata." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "LumaのFinder機能拡張はオンです。選択したフォルダを測定します。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "Luma Finder 확장 기능이 켜져 있습니다. 선택한 폴더를 측정합니다." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "A extensão do Finder do Luma está ativada. Ela mede a pasta selecionada." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Расширение Finder для Luma включено. Оно измеряет выбранную папку." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Luma Finder eklentisi açık. Seçtiğin klasörü ölçer." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "Luma 的 Finder 扩展已开启。它会测量你选中的文件夹。" } }
       }
     },
     "Right-click a folder → Quick Actions / Services → Folder size in Luma. Or enable the Luma Finder extension (toolbar + context menu). Finder itself can Calculate all sizes in list view options.": {
@@ -52251,6 +52208,210 @@
             "value": "此 Mac 上正在运行的 LaunchAgent。Luma 不会在此要求管理员密码。系统守护进程保持只读。"
           }
         }
+      }
+    },
+    "Duplicate background items": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Duplicate background items" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Yinelenen arka plan öğeleri" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Doppelte Hintergrundobjekte" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Éléments d’arrière-plan en double" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elementos en segundo plano duplicados" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Elementi in background duplicati" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Itens em segundo plano duplicados" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Повторяющиеся фоновые объекты" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "عناصر خلفية مكررة" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "重複したバックグラウンド項目" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "중복된 백그라운드 항목" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "重复的后台项目" } }
+      }
+    },
+    "One app is listed twice in Login Items when macOS keeps an old background registration. The app stays; the extra row is removed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "One app is listed twice in Login Items when macOS keeps an old background registration. The app stays; the extra row is removed." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "macOS eski arka plan kaydını tutunca bir uygulama Giriş Öğeleri’nde iki kez görünür. Uygulama durur; fazla satır silinir." } },
+        "de": { "stringUnit": { "state": "translated", "value": "Eine App steht zweimal bei den Anmeldeobjekten, wenn macOS eine alte Hintergrundregistrierung behält. Die App bleibt; die zusätzliche Zeile wird entfernt." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Une app apparaît deux fois dans les éléments d’ouverture quand macOS garde une ancienne inscription. L’app reste ; la ligne en trop est retirée." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Una app aparece dos veces en los ítems de inicio cuando macOS conserva un registro antiguo. La app se queda; se quita la fila extra." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Un’app compare due volte negli elementi di login se macOS tiene una vecchia registrazione. L’app resta; la riga in più viene tolta." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Um app aparece duas vezes nos itens de início quando o macOS guarda um registro antigo. O app fica; a linha extra sai." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Одно приложение показано дважды во входе, если macOS хранит старую фоновую запись. Приложение остаётся; лишняя строка удаляется." } },
+        "ar": { "stringUnit": { "state": "translated", "value": "يظهر تطبيق مرتين في عناصر الدخول عندما يحتفظ macOS بتسجيل قديم. يبقى التطبيق وتُحذف الزيادة." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "macOSが古いバックグラウンド登録を残すと、ログイン項目に同じアプリが2つ出ます。アプリは残り、余分な行だけ消します。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "macOS가 이전 백그라운드 등록을 남겨 두면 로그인 항목에 같은 앱이 두 번 보입니다. 앱은 남고 여분 줄만 지웁니다." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "macOS 保留旧的后台注册时，同一个 App 会在登录项里出现两次。App 会留下，多余的那一行会被去掉。" } }
+      }
+    },
+    "One app is listed twice in Login Items when macOS keeps an old background registration. The app stays; the extra row is removed. macOS asks for an administrator password.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "One app is listed twice in Login Items when macOS keeps an old background registration. The app stays; the extra row is removed. macOS asks for an administrator password." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "macOS eski arka plan kaydını tutunca bir uygulama Giriş Öğeleri’nde iki kez görünür. Uygulama durur; fazla satır silinir. macOS yönetici parolası sorar." } },
+        "de": { "stringUnit": { "state": "translated", "value": "Eine App steht zweimal bei den Anmeldeobjekten, wenn macOS eine alte Hintergrundregistrierung behält. Die App bleibt; die zusätzliche Zeile wird entfernt. macOS fragt nach dem Administratorpasswort." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Une app apparaît deux fois dans les éléments d’ouverture quand macOS garde une ancienne inscription. L’app reste ; la ligne en trop est retirée. macOS demande le mot de passe administrateur." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Una app aparece dos veces en los ítems de inicio cuando macOS conserva un registro antiguo. La app se queda; se quita la fila extra. macOS pide la contraseña de administrador." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Un’app compare due volte negli elementi di login se macOS tiene una vecchia registrazione. L’app resta; la riga in più viene tolta. macOS chiede la password di amministratore." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Um app aparece duas vezes nos itens de início quando o macOS guarda um registro antigo. O app fica; a linha extra sai. O macOS pede a senha de administrador." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Одно приложение показано дважды во входе, если macOS хранит старую фоновую запись. Приложение остаётся; лишняя строка удаляется. macOS спросит пароль администратора." } },
+        "ar": { "stringUnit": { "state": "translated", "value": "يظهر تطبيق مرتين في عناصر الدخول عندما يحتفظ macOS بتسجيل قديم. يبقى التطبيق وتُحذف الزيادة. يطلب macOS كلمة سر المسؤول." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "macOSが古いバックグラウンド登録を残すと、ログイン項目に同じアプリが2つ出ます。アプリは残り、余分な行だけ消します。管理者パスワードを求めます。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "macOS가 이전 백그라운드 등록을 남겨 두면 로그인 항목에 같은 앱이 두 번 보입니다. 앱은 남고 여분 줄만 지웁니다. 관리자 암호를 묻습니다." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "macOS 保留旧的后台注册时，同一个 App 会在登录项里出现两次。App 会留下，多余的那一行会被去掉。macOS 会要求管理员密码。" } }
+      }
+    },
+    "No duplicate background items": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No duplicate background items" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Yinelenen arka plan öğesi yok" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Keine doppelten Hintergrundobjekte" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucun élément d’arrière-plan en double" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No hay elementos en segundo plano duplicados" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nessun elemento in background duplicato" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Nenhum item em segundo plano duplicado" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нет повторяющихся фоновых объектов" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "لا توجد عناصر خلفية مكررة" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "重複したバックグラウンド項目はありません" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "중복된 백그라운드 항목 없음" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "没有重复的后台项目" } }
+      }
+    },
+    "Remove extra registrations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove extra registrations" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Fazla kayıtları sil" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Zusätzliche Registrierungen entfernen" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Retirer les inscriptions en trop" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Quitar registros extra" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Rimuovi registrazioni extra" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Remover registros extras" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалить лишние регистрации" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "إزالة التسجيلات الزائدة" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "余分な登録を削除" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "여분 등록 제거" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "移除多余注册" } }
+      }
+    },
+    "Remove extra background items?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove extra background items?" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Fazla arka plan öğeleri silinsin mi?" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Zusätzliche Hintergrundobjekte entfernen?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Retirer les éléments d’arrière-plan en trop ?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Quitar los elementos en segundo plano extra?" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Rimuovere gli elementi in background extra?" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Remover os itens extras em segundo plano?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалить лишние фоновые объекты?" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "إزالة عناصر الخلفية الزائدة؟" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "余分なバックグラウンド項目を削除しますか？" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "여분 백그라운드 항목을 제거할까요?" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "移除多余的后台项目？" } }
+      }
+    },
+    "Drops the extra Allow in the Background rows for the same app. Apps and their real helpers stay. macOS asks for an administrator password.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Drops the extra Allow in the Background rows for the same app. Apps and their real helpers stay. macOS asks for an administrator password." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Aynı uygulamanın fazla “Arka planda çalışmasına izin ver” satırını siler. Uygulama ve gerçek yardımcıları durur. macOS yönetici parolası sorar." } },
+        "de": { "stringUnit": { "state": "translated", "value": "Entfernt die zusätzliche Zeile „Im Hintergrund erlauben“ derselben App. Apps und echte Helfer bleiben. macOS fragt nach dem Administratorpasswort." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Retire la ligne « Autoriser en arrière-plan » en trop pour la même app. Les apps et leurs vrais assistants restent. macOS demande le mot de passe administrateur." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Quita la fila extra de «Permitir en segundo plano» de la misma app. Las apps y sus ayudantes reales se quedan. macOS pide la contraseña de administrador." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Toglie la riga extra «Consenti in background» della stessa app. Le app e i veri helper restano. macOS chiede la password di amministratore." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Remove a linha extra de “Permitir em segundo plano” do mesmo app. Os apps e os ajudantes reais ficam. O macOS pede a senha de administrador." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Убирает лишнюю строку «Разрешить в фоне» того же приложения. Приложения и настоящие помощники остаются. macOS спросит пароль администратора." } },
+        "ar": { "stringUnit": { "state": "translated", "value": "يحذف صف «السماح في الخلفية» الزائد لنفس التطبيق. تبقى التطبيقات ومساعداتها الحقيقية. يطلب macOS كلمة سر المسؤول." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "同じアプリの余分な「バックグラウンドでの実行を許可」行を消します。アプリと本物のヘルパーは残ります。管理者パスワードを求めます。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "같은 앱의 여분 ‘백그라운드에서 허용’ 줄을 지웁니다. 앱과 실제 도우미는 남습니다. 관리자 암호를 묻습니다." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "去掉同一个 App 多余的“允许在后台运行”行。App 和真正的辅助项会留下。macOS 会要求管理员密码。" } }
+      }
+    },
+    "Extra registration for the same app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Extra registration for the same app" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Aynı uygulama için fazla kayıt" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Zusätzliche Registrierung derselben App" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Inscription en trop pour la même app" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Registro extra de la misma app" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Registrazione extra della stessa app" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Registro extra do mesmo app" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Лишняя регистрация того же приложения" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "تسجيل زائد لنفس التطبيق" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "同じアプリの余分な登録" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "같은 앱의 여분 등록" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "同一个 App 的多余注册" } }
+      }
+    },
+    "Background item whose app is gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Background item whose app is gone" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Uygulaması silinmiş arka plan öğesi" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Hintergrundobjekt, dessen App fehlt" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Élément d’arrière-plan dont l’app a disparu" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elemento en segundo plano cuya app ya no está" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Elemento in background la cui app non c’è più" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Item em segundo plano cujo app sumiu" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Фоновый объект, приложение которого удалено" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "عنصر خلفية اختفى تطبيقه" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "アプリが消えたバックグラウンド項目" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "앱이 없는 백그라운드 항목" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "所属 App 已不在的后台项目" } }
+      }
+    },
+    "Removed extra background registrations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Removed extra background registrations" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Fazla arka plan kayıtları silindi" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Zusätzliche Hintergrundregistrierungen entfernt" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Inscriptions d’arrière-plan en trop retirées" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Registros extra en segundo plano quitados" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Registrazioni extra in background rimosse" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Registros extras em segundo plano removidos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Лишние фоновые регистрации удалены" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "أُزيلت تسجيلات الخلفية الزائدة" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "余分なバックグラウンド登録を削除しました" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "여분 백그라운드 등록을 제거했습니다" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "已移除多余的后台注册" } }
+      }
+    },
+    "Turn all on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn all on" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Tümünü aç" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Alle einschalten" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tout activer" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Activar todo" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Attiva tutto" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Ativar tudo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Включить все" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "تشغيل الكل" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "すべてオン" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "모두 켜기" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "全部打开" } }
+      }
+    },
+    "Turn all off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn all off" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Tümünü kapat" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Alle ausschalten" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tout désactiver" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Desactivar todo" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Disattiva tutto" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Desativar tudo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выключить все" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "إيقاف الكل" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "すべてオフ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "모두 끄기" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "全部关闭" } }
       }
     }
   },

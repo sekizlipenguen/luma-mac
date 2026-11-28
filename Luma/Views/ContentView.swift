@@ -113,11 +113,13 @@ struct ContentView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .textCase(.uppercase)
+                        .accessibilityIdentifier("sidebar.section.\(section.rawValue)")
                 }
             }
         }
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
+        .accessibilityIdentifier("luma.main")
         .navigationSplitViewColumnWidth(min: 168, ideal: 196, max: 228)
         .safeAreaInset(edge: .top, spacing: 0) {
             sidebarBrand

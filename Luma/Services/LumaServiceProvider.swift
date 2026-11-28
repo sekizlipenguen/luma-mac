@@ -8,6 +8,7 @@ final class LumaAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.servicesProvider = services
         NSUpdateDynamicServices()
+        LumaServiceProvider.enableFolderSizeServiceInContextMenu()
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -31,6 +32,31 @@ final class LumaServiceProvider: NSObject {
         Task { @MainActor in
             FolderSizeSession.shared.enqueue(paths: urls.map(\.path))
         }
+    }
+
+    /// Finder hides a service until its context-menu flag is on. The key is bundle id, message, then the default title.
+    static func enableFolderSizeServiceInContextMenu() {
+        let domain = "pbs" as CFString
+        let key = "dev.luma.app - measureFolderSizeFromService - Folder size in Luma"
+        let status: [String: Any] = [
+            "enabled_context_menu": true,
+            "enabled_services_menu": true,
+            "presentation_modes": [
+                "ContextMenu": 1,
+                "ServicesMenu": 1
+            ]
+        ]
+        let existing = CFPreferencesCopyAppValue("NSServicesStatus" as CFString, domain) as? [String: Any] ?? [:]
+        var all = existing
+        all[key] = status
+        CFPreferencesSetAppValue("NSServicesStatus" as CFString, all as CFPropertyList, domain)
+        CFPreferencesAppSynchronize(domain)
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/System/Library/CoreServices/pbs")
+        process.arguments = ["-flush"]
+        process.standardOutput = Pipe()
+        process.standardError = Pipe()
+        try? process.run()
     }
 
     static func handleOpenURL(_ url: URL) {

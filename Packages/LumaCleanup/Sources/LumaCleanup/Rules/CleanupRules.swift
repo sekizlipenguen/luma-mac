@@ -1,6 +1,7 @@
 import Foundation
 import LumaCore
 import LumaSupport
+import LumaSystem
 
 /// Base helper for path-based allowlisted cleanup rules.
 public struct PathCleanupRule: CleanupRule {
@@ -271,7 +272,10 @@ public enum CleanupRuleCatalog {
                 pathProviders: {
                     [home.appendingPathComponent("Library/Application Support/Google/GoogleUpdater/crx_cache")]
                 }
-            )
+            ),
+            DuplicateBackgroundItemsRule(),
+            // Last on purpose: the cleaner pre-selects the first three rules.
+            TemporaryBuildLeftoverRule()
         ]
     }
 
@@ -601,5 +605,61 @@ public struct DockerCleanupRule: CleanupRule {
     private func parseReclaimable(_ output: String) -> UInt64 {
         _ = output
         return 0
+    }
+}
+
+/// Extra Login Items rows for an app that already has one. Not a Trash path — edits the background-item database.
+public struct DuplicateBackgroundItemsRule: CleanupRule {
+    public let id = "duplicate-background-items"
+    public let title = "Duplicate background items"
+    public let explanation = "One app is listed twice in Login Items when macOS keeps an old background registration. The app stays; the extra row is removed. macOS asks for an administrator password."
+    public let riskLevel = CleanupRiskLevel.caution
+    public let category = "General"
+    public let isAvailable = true
+    public let unavailableReason: String? = nil
+
+    public init() {}
+
+    public func estimate() async throws -> CleanupEstimate {
+        let leftovers = BackgroundItemStore.leftovers()
+        let items = leftovers.map {
+            CleanupPreviewItem(
+                path: "\($0.name) · \($0.uuid)",
+                byteCount: 0,
+                explanation: $0.detail
+            )
+        }
+        return CleanupEstimate(itemCount: items.count, estimatedBytes: 0, items: items)
+    }
+
+    public func execute(mode: CleanupExecutionMode) async throws -> CleanupResult {
+        let started = Date()
+        let leftovers = BackgroundItemStore.leftovers()
+        if mode == .dryRun || leftovers.isEmpty {
+            return CleanupResult(
+                ruleID: id,
+                mode: mode,
+                estimatedBytes: 0,
+                recoveredBytes: 0,
+                movedToTrash: [],
+                deletedPaths: [],
+                failedPaths: [],
+                startedAt: started,
+                finishedAt: .now
+            )
+        }
+        let report = try await BackgroundItemStore.removeLeftovers()
+        let removed = report.steps.filter(\.succeeded).compactMap(\.detail)
+        return CleanupResult(
+            ruleID: id,
+            mode: mode,
+            estimatedBytes: 0,
+            recoveredBytes: 0,
+            movedToTrash: [],
+            deletedPaths: removed,
+            failedPaths: report.cancelled ? ["Authentication cancelled"] : [],
+            startedAt: started,
+            finishedAt: .now
+        )
     }
 }

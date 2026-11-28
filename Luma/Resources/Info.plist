@@ -30,7 +30,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.1.1</string>
+	<string>0.1.2</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -45,7 +45,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>10</string>
+	<string>11</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMainNibFile</key>
@@ -63,14 +63,22 @@
 			<dict>
 				<key>default</key>
 				<string>Folder size in Luma</string>
+				<key>tr</key>
+				<string>Luma'da klasör boyutu</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>measureFolderSizeFromService</string>
 			<key>NSPortName</key>
 			<string>Luma</string>
+			<key>NSRequiredContext</key>
+			<dict>
+				<key>NSTextContent</key>
+				<string>FilePath</string>
+			</dict>
 			<key>NSSendFileTypes</key>
 			<array>
-				<string>public.item</string>
+				<string>public.folder</string>
+				<string>public.directory</string>
 			</array>
 			<key>NSSendTypes</key>
 			<array>

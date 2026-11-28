@@ -9,10 +9,11 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../LumaCore"),
-        .package(path: "../LumaSupport")
+        .package(path: "../LumaSupport"),
+        .package(path: "../LumaSystem")
     ],
     targets: [
-        .target(name: "LumaCleanup", dependencies: ["LumaCore", "LumaSupport"]),
+        .target(name: "LumaCleanup", dependencies: ["LumaCore", "LumaSupport", "LumaSystem"]),
         .testTarget(name: "LumaCleanupTests", dependencies: ["LumaCleanup"])
     ]
 )

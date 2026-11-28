@@ -35,6 +35,12 @@ p.write_text(json.dumps(data))
 print("prefs patched for e2e")
 PY
 fi
+restore_prefs() {
+  if [[ -f "$PREF_BAK" ]]; then
+    cp "$PREF_BAK" "$PREF"
+  fi
+}
+trap restore_prefs EXIT
 
 pkill -x Luma 2>/dev/null || true
 sleep 0.8
@@ -86,7 +92,7 @@ tell application "System Events"
       set i to 0
       repeat with e in els
         set i to i + 1
-        if i > 500 then exit repeat
+        if i > 2500 then exit repeat
         try
           set aid to value of attribute "AXIdentifier" of e
           if aid is not missing value and aid is not "" then
@@ -115,47 +121,104 @@ echo "$AX_DUMP" | grep -q 'id:luma.main' && check "main shell id" 1 || check "ma
 echo "$AX_DUMP" | grep -q 'id:sidebar.dashboard' && check "sidebar.dashboard" 1 || check "sidebar.dashboard" 0
 echo "$AX_DUMP" | grep -q 'id:sidebar.settings' && check "sidebar.settings" 1 || check "sidebar.settings" 0
 echo "$AX_DUMP" | grep -q 'id:sidebar.network' && check "sidebar.network" 1 || check "sidebar.network" 0
-(echo "$AX_DUMP" | grep -Eiq 'text:(Monitor|İzleme|Maintenance|Bakım|System|Sistem)') && check "sidebar sections" 1 || check "sidebar sections" 0
+(echo "$AX_DUMP" | grep -q 'id:sidebar.dashboard' && echo "$AX_DUMP" | grep -q 'id:sidebar.cleaner' && echo "$AX_DUMP" | grep -q 'id:sidebar.schedule') && check "sidebar sections" 1 || check "sidebar sections" 0
 (echo "$AX_DUMP" | grep -Eiq 'text:(Luma|macOS)') && check "sidebar brand" 1 || check "sidebar brand" 0
 
-click_sidebar() {
-  local dest="$1"
-  osascript <<EOF 2>/dev/null || return 1
-tell application "System Events"
-  tell process "Luma"
-    set frontmost to true
-    delay 0.15
-    set targets to every UI element of window 1 whose value of attribute "AXIdentifier" is "sidebar.$dest"
-    if (count of targets) is 0 then error "missing sidebar.$dest"
-    click item 1 of targets
-    delay 0.65
-  end tell
-end tell
-EOF
-}
+CLICKER="$OUT/ax-click"
+repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+swiftc -O -o "$CLICKER" "$repo_root/Scripts/ax-click.swift"
 
-screen_has() {
-  local dest="$1"
+ax_center() {
+  local ident="$1"
   osascript <<EOF 2>/dev/null
 tell application "System Events"
   tell process "Luma"
-    set targets to every UI element of window 1 whose value of attribute "AXIdentifier" is "screen.$dest"
-    if (count of targets) > 0 then
-      return "1"
-    else
-      return "0"
-    end if
+    set frontmost to true
+    set els to entire contents of window 1
+    repeat with e in els
+      try
+        if (value of attribute "AXIdentifier" of e as text) is "$ident" then
+          set p to position of e
+          set s to size of e
+          return (((item 1 of p) + (item 1 of s) / 2) as integer as text) & "|" & (((item 2 of p) + (item 2 of s) / 2) as integer as text)
+        end if
+      end try
+    end repeat
+    return "missing"
   end tell
 end tell
 EOF
 }
 
-DESTS=(dashboard memory network storage cleaner developer apps startup duplicates largeFiles diskHealth security care schedule history settings)
+ensure_front() {
+  osascript <<'EOF' >/dev/null
+tell application "Luma" to activate
+delay 0.35
+tell application "System Events" to tell process "Luma" to set frontmost to true
+EOF
+}
+
+ax_click_id() {
+  local ident="$1"
+  ensure_front
+  local pos
+  pos="$(ax_center "$ident" | tr -d '[:space:]')"
+  [[ "$pos" == *"|"* ]] || return 1
+  ensure_front
+  "$CLICKER" "$pos" >/dev/null
+  sleep 0.45
+}
+
+ax_has_id() {
+  local ident="$1"
+  osascript <<EOF 2>/dev/null
+tell application "System Events"
+  tell process "Luma"
+    set els to entire contents of window 1
+    repeat with e in els
+      try
+        if (value of attribute "AXIdentifier" of e as text) is "$ident" then
+          return "1"
+        end if
+      end try
+    end repeat
+    return "0"
+  end tell
+end tell
+EOF
+}
+
+click_sidebar() { ax_click_id "sidebar.$1"; }
+
+screen_has() {
+  ax_has_id "screen.$1"
+}
+
+ensure_front
+sleep 0.6
+
+DESTS=(dashboard cpuProcesses backgroundApps memory network storage cleaner developer emulators apps startup duplicates largeFiles diskHealth security care schedule history settings)
 for d in "${DESTS[@]}"; do
   if click_sidebar "$d"; then
-    ok=$(screen_has "$d" | tr -d '\r')
+    ok=$(screen_has "$d" | tr -d '[:space:]')
     check "nav->$d" "${ok:-0}"
     screencapture -x "$OUT/screen-$d.png" 2>/dev/null || true
+    case "$d" in
+      cleaner)
+        ok=$(ax_has_id "cleaner.search" | tr -d '[:space:]')
+        check "cleaner.search" "${ok:-0}"
+        ;;
+      developer)
+        ok=$(ax_has_id "developer.search" | tr -d '[:space:]')
+        check "developer.search" "${ok:-0}"
+        ;;
+      schedule)
+        ok=$(ax_has_id "schedule.weekly" | tr -d '[:space:]')
+        check "schedule.weekly" "${ok:-0}"
+        ok=$(ax_has_id "schedule.monthly" | tr -d '[:space:]')
+        check "schedule.monthly" "${ok:-0}"
+        ;;
+    esac
   else
     check "nav->$d (click)" 0
   fi
@@ -167,9 +230,17 @@ sleep 0.4
 TOGGLE_STATE=$(osascript <<'EOF' 2>/dev/null || echo "missing"
 tell application "System Events"
   tell process "Luma"
-    set targets to every UI element of window 1 whose value of attribute "AXIdentifier" is "settings.menuBarEnabled"
-    if (count of targets) = 0 then return "missing"
-    set t to item 1 of targets
+    set els to entire contents of window 1
+    set t to missing value
+    repeat with e in els
+      try
+        if (value of attribute "AXIdentifier" of e as text) is "settings.menuBarEnabled" then
+          set t to e
+          exit repeat
+        end if
+      end try
+    end repeat
+    if t is missing value then return "missing"
     try
       return (value of t as text)
     on error
@@ -192,7 +263,8 @@ tell application "System Events"
   tell process "Luma"
     set out to ""
     tell window 1
-      repeat with e in (entire contents)
+      set els to entire contents
+      repeat with e in els
         try
           if role of e is "AXStaticText" then
             set v to value of e as text

@@ -214,6 +214,7 @@ final class SecurityViewModel {
 @MainActor
 final class MacCareViewModel {
     var scan: MacCareScanReport?
+    var backgroundLeftovers: [BackgroundLeftover] = []
     var isScanning = false
     var isWorking = false
     var selectedPaths: Set<String> = []
@@ -236,6 +237,7 @@ final class MacCareViewModel {
         defer { isScanning = false }
         let report = await MacCareService.scanDuplicateApps()
         scan = report
+        backgroundLeftovers = BackgroundItemStore.leftovers()
         var preselect = Set<String>()
         for hit in report.leftovers where !hit.isRunningApp {
             preselect.insert(hit.path)
@@ -299,6 +301,20 @@ final class MacCareViewModel {
         }
     }
 
+    func removeBackgroundLeftovers() async {
+        guard !backgroundLeftovers.isEmpty else { return }
+        await runAction {
+            do {
+                return try await BackgroundItemStore.removeLeftovers()
+            } catch BackgroundItemStore.StoreError.cancelled {
+                throw MacCareService.CareError.cancelled
+            } catch {
+                throw MacCareService.CareError.failed(error.localizedDescription)
+            }
+        }
+        backgroundLeftovers = BackgroundItemStore.leftovers()
+    }
+
     private func runAction(_ work: () async throws -> MacCareActionReport) async {
         guard !isWorking else { return }
         isWorking = true
@@ -325,14 +341,17 @@ final class HistoryViewModel {
     private let history: OperationHistoryStore
     var entries: [OperationLogEntry] = []
     var errorMessage: String?
+    private(set) var hasLoaded = false
 
     init(history: OperationHistoryStore) {
         self.history = history
     }
 
     func load() async {
+        defer { hasLoaded = true }
         do {
             entries = try await history.recent(limit: 100)
+            errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }

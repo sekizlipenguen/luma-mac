@@ -67,6 +67,20 @@ public struct LumaPreferences: Sendable, Codable, Equatable {
         notifyOnCleanup = try c.decodeIfPresent(Bool.self, forKey: .notifyOnCleanup) ?? true
         defaultCleanupMode = try c.decodeIfPresent(CleanupExecutionMode.self, forKey: .defaultCleanupMode) ?? .trash
         languageCode = try c.decodeIfPresent(String.self, forKey: .languageCode) ?? AppLanguage.system.rawValue
+        if weeklyCleanupEnabled && monthlyCleanupEnabled {
+            monthlyCleanupEnabled = false
+        }
+    }
+
+    /// One LaunchAgent interval exists. Enabling either reminder clears the other.
+    public mutating func enableWeeklyReminder(_ enabled: Bool) {
+        weeklyCleanupEnabled = enabled
+        if enabled { monthlyCleanupEnabled = false }
+    }
+
+    public mutating func enableMonthlyReminder(_ enabled: Bool) {
+        monthlyCleanupEnabled = enabled
+        if enabled { weeklyCleanupEnabled = false }
     }
 
     public static let `default` = LumaPreferences()

@@ -73,6 +73,18 @@ final class LumaUITests: XCTestCase {
         XCTAssertEqual(toggleValue(toggle), before, "Failed to restore menu bar preference")
     }
 
+    func testRedesignedScreensExposeCards() throws {
+        tapSidebar("cleaner")
+        XCTAssertTrue(app.descendants(matching: .any)["cleaner.search"].waitForExistence(timeout: 8))
+        tapSidebar("developer")
+        XCTAssertTrue(app.descendants(matching: .any)["developer.search"].waitForExistence(timeout: 8))
+        tapSidebar("schedule")
+        XCTAssertTrue(app.descendants(matching: .any)["schedule.weekly"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.descendants(matching: .any)["schedule.monthly"].waitForExistence(timeout: 8))
+        tapSidebar("history")
+        assertScreen("history")
+    }
+
     func testNetworkScreenLoadsWithoutCrash() throws {
         tapSidebar("network")
         assertScreen("network")

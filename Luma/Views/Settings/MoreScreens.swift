@@ -250,6 +250,7 @@ struct MacCareView: View {
     @State private var confirmIcons = false
     @State private var confirmUnregister = false
     @State private var confirmHideLaunchpad = false
+    @State private var confirmBackground = false
 
     var body: some View {
         ScrollView {
@@ -264,6 +265,7 @@ struct MacCareView: View {
                 }
 
                 leftoversCard
+                backgroundItemsCard
                 duplicatesCard
                 launchServicesCard
                 launchpadCard
@@ -301,6 +303,18 @@ struct MacCareView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Spotlight keeps showing apps that still exist. This moves Xcode/DerivedData copies and UITest runners to Trash, unregisters them, and keeps /Applications/Luma.app. Xcode can recreate them on the next build.")
+        }
+        .confirmationDialog(
+            "Remove extra background items?",
+            isPresented: $confirmBackground,
+            titleVisibility: .visible
+        ) {
+            Button("Remove extra registrations", role: .destructive) {
+                Task { await model.removeBackgroundLeftovers() }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Drops the extra Allow in the Background rows for the same app. Apps and their real helpers stay. macOS asks for an administrator password.")
         }
         .confirmationDialog(
             "Unregister selected app paths?",
@@ -416,6 +430,50 @@ struct MacCareView: View {
                         .foregroundStyle(.tertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+            }
+        }
+    }
+
+    private var backgroundItemsCard: some View {
+        MetricCard(title: "Duplicate background items", systemImage: "square.stack.3d.up", accent: LumaTheme.storage) {
+            Text("One app is listed twice in Login Items when macOS keeps an old background registration. The app stays; the extra row is removed.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if model.isScanning && model.backgroundLeftovers.isEmpty && model.scan == nil {
+                ProgressView("Scanning for leftovers…")
+            } else if model.backgroundLeftovers.isEmpty {
+                Label("No duplicate background items", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(LumaTheme.network)
+                    .font(.callout.weight(.medium))
+            } else {
+                Text(LumaL10n.format("%lld leftover apps", Int64(model.backgroundLeftovers.count)))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                ForEach(model.backgroundLeftovers) { item in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(item.name)
+                            .font(.body.weight(.medium))
+                        Spacer(minLength: 8)
+                        Text(LocalizedStringKey(item.detail))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+                Button {
+                    confirmBackground = true
+                } label: {
+                    Label("Remove extra registrations", systemImage: "minus.circle")
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(LumaTheme.storage)
+                .disabled(model.isWorking || model.isScanning)
+                Text("Drops the extra Allow in the Background rows for the same app. Apps and their real helpers stay. macOS asks for an administrator password.")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -619,73 +677,316 @@ struct MacCareView: View {
 
 struct HistoryView: View {
     @Bindable var model: HistoryViewModel
+    private let accent = LumaTheme.memory
+
+    private var recoveredBytes: UInt64 {
+        model.entries.reduce(0) { $0 + $1.recoveredBytes }
+    }
 
     var body: some View {
-        List(model.entries) { entry in
-            VStack(alignment: .leading, spacing: 4) {
-                Text(LocalizedStringKey(entry.ruleTitle)).font(.headline)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                header
+                if let error = model.errorMessage {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+                if !model.hasLoaded {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(32)
+                } else if model.entries.isEmpty {
+                    ContentUnavailableView(
+                        LumaL10n.string("No operations yet"),
+                        systemImage: "clock",
+                        description: Text(LumaL10n.string("Cleanup history is stored locally in Application Support."))
+                    )
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                } else {
+                    entriesCard
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: 820)
+            .frame(maxWidth: .infinity)
+        }
+        .navigationTitle(LumaL10n.string("History"))
+        .task { await model.load() }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 14) {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(accent)
+                    .frame(width: 44, height: 44)
+                    .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(LumaL10n.string("History"))
+                        .font(.title3.weight(.semibold))
+                    Text(LumaL10n.string("Cleanup history is stored locally in Application Support."))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+            }
+            if model.hasLoaded, !model.entries.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { summaryBadges }
+                    VStack(alignment: .leading, spacing: 8) { summaryBadges }
+                }
+            }
+        }
+        .padding(18)
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: LumaTheme.cardCornerRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: LumaTheme.cardCornerRadius)
+                .strokeBorder(accent.opacity(0.18), lineWidth: 1)
+        }
+    }
+
+    @ViewBuilder private var summaryBadges: some View {
+        badge(LumaL10n.itemCountLabel(model.entries.count), color: accent)
+        if recoveredBytes > 0 {
+            badge(ByteFormatters.string(for: recoveredBytes), color: LumaTheme.storage)
+        }
+    }
+
+    private var entriesCard: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(model.entries.enumerated()), id: \.element.id) { index, entry in
+                historyRow(entry)
+                if index < model.entries.count - 1 {
+                    Divider().padding(.leading, 62)
+                }
+            }
+        }
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: LumaTheme.cardCornerRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: LumaTheme.cardCornerRadius)
+                .strokeBorder(.primary.opacity(0.06), lineWidth: 1)
+        }
+    }
+
+    private func historyRow(_ entry: OperationLogEntry) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: historySymbol(entry.mode))
+                .font(.title3)
+                .foregroundStyle(historyColor(entry.mode))
+                .frame(width: 32, height: 32)
+                .background(historyColor(entry.mode).opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
+            VStack(alignment: .leading, spacing: 5) {
+                Text(LumaL10n.string(entry.ruleTitle))
+                    .font(.body.weight(.medium))
+                    .lineLimit(2)
                 Text(entry.timestamp.formatted(date: .abbreviated, time: .shortened))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(LumaL10n.format(
-                    "Mode %@ · estimated %@ · recovered %@",
-                    entry.mode.rawValue,
+                    "Estimated %@ → recovered %@",
                     ByteFormatters.string(for: entry.estimatedBytes),
                     ByteFormatters.string(for: entry.recoveredBytes)
                 ))
-                    .font(.caption.monospacedDigit())
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
                 if !entry.notes.isEmpty {
-                    Text(LocalizedStringKey(entry.notes)).font(.caption2).foregroundStyle(.orange)
+                    Text(LumaL10n.string(entry.notes))
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                        .lineLimit(2)
+                        .truncationMode(.middle)
                 }
             }
+            Spacer(minLength: 8)
+            badge(historyModeTitle(entry.mode), color: historyColor(entry.mode))
         }
-        .navigationTitle("History")
-        .task { await model.load() }
-        .overlay {
-            if model.entries.isEmpty {
-                ContentUnavailableView("No operations yet", systemImage: "clock", description: Text("Cleanup history is stored locally in Application Support."))
-            }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
+    }
+
+    private func badge(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.caption.weight(.medium))
+            .monospacedDigit()
+            .foregroundStyle(color)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(color.opacity(0.10), in: Capsule())
+    }
+
+    private func historySymbol(_ mode: CleanupExecutionMode) -> String {
+        switch mode {
+        case .dryRun: "eye"
+        case .trash: "trash"
+        case .delete: "trash.slash"
+        }
+    }
+
+    private func historyModeTitle(_ mode: CleanupExecutionMode) -> String {
+        switch mode {
+        case .dryRun: LumaL10n.string("Dry Run")
+        case .trash: LumaL10n.string("Move to Trash")
+        case .delete: LumaL10n.string("Delete")
+        }
+    }
+
+    private func historyColor(_ mode: CleanupExecutionMode) -> Color {
+        switch mode {
+        case .dryRun: .secondary
+        case .trash: LumaTheme.storage
+        case .delete: .red
         }
     }
 }
 
 struct ScheduleView: View {
     @EnvironmentObject private var env: AppEnvironment
+    private let accent = LumaTheme.battery
 
     var body: some View {
-        Form {
-            Section("Maintenance") {
-                Toggle(
-                    "Weekly cleanup reminder (LaunchAgent)",
-                    isOn: Binding(
-                        get: { env.preferences.weeklyCleanupEnabled },
-                        set: { env.preferences.weeklyCleanupEnabled = $0; env.savePreferences() }
-                    )
-                )
-                Toggle(
-                    "Monthly cleanup reminder (LaunchAgent)",
-                    isOn: Binding(
-                        get: { env.preferences.monthlyCleanupEnabled },
-                        set: { env.preferences.monthlyCleanupEnabled = $0; env.savePreferences() }
-                    )
-                )
-                Toggle(
-                    "Notify when scheduled cleanup opens Luma",
-                    isOn: Binding(
-                        get: { env.preferences.notifyOnCleanup },
-                        set: { env.preferences.notifyOnCleanup = $0; env.savePreferences() }
-                    )
-                )
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                header
+                reminderCard
             }
-            Section {
-                Text("Scheduling installs a user LaunchAgent that opens Luma with --scheduled-cleanup. No cloud. Disable anytime.")
-                    .foregroundStyle(.secondary)
-                Button("Request Notification Permission") {
-                    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+            .padding(20)
+            .frame(maxWidth: 820)
+            .frame(maxWidth: .infinity)
+        }
+        .navigationTitle(LumaL10n.string("Schedule"))
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 14) {
+                Image(systemName: "calendar")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(accent)
+                    .frame(width: 44, height: 44)
+                    .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(LumaL10n.string("Maintenance"))
+                        .font(.title3.weight(.semibold))
+                    Text(LumaL10n.string("Scheduling installs a user LaunchAgent that opens Luma with --scheduled-cleanup. No cloud. Disable anytime."))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                Spacer(minLength: 8)
             }
         }
-        .navigationTitle("Schedule")
+        .padding(18)
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: LumaTheme.cardCornerRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: LumaTheme.cardCornerRadius)
+                .strokeBorder(accent.opacity(0.18), lineWidth: 1)
+        }
+    }
+
+    private var reminderCard: some View {
+        VStack(spacing: 0) {
+            preferenceRow(
+                title: "Weekly cleanup reminder (LaunchAgent)",
+                symbol: "calendar",
+                isOn: weeklyBinding
+            )
+            .accessibilityIdentifier("schedule.weekly")
+            Divider().padding(.leading, 62)
+            preferenceRow(
+                title: "Monthly cleanup reminder (LaunchAgent)",
+                symbol: "calendar.badge.clock",
+                isOn: monthlyBinding
+            )
+            .accessibilityIdentifier("schedule.monthly")
+            Divider().padding(.leading, 62)
+            preferenceRow(
+                title: "Notify when scheduled cleanup opens Luma",
+                symbol: "bell",
+                isOn: notifyBinding
+            )
+            .accessibilityIdentifier("schedule.notify")
+            Divider().padding(.leading, 62)
+            HStack(spacing: 14) {
+                Image(systemName: "bell.badge")
+                    .font(.title3)
+                    .foregroundStyle(accent)
+                    .frame(width: 32, height: 32)
+                    .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
+                Button(LumaL10n.string("Request Notification Permission")) {
+                    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .accessibilityIdentifier("schedule.requestNotifications")
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 13)
+        }
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: LumaTheme.cardCornerRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: LumaTheme.cardCornerRadius)
+                .strokeBorder(.primary.opacity(0.06), lineWidth: 1)
+        }
+    }
+
+    private func preferenceRow(title: String, symbol: String, isOn: Binding<Bool>) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol)
+                .font(.title3)
+                .foregroundStyle(isOn.wrappedValue ? accent : .secondary)
+                .frame(width: 32, height: 32)
+                .background((isOn.wrappedValue ? accent : Color.secondary).opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
+            Text(LumaL10n.string(title))
+                .font(.body.weight(.medium))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            badge(
+                LumaL10n.string(isOn.wrappedValue ? "Enabled" : "Disabled"),
+                color: isOn.wrappedValue ? LumaTheme.storage : .secondary
+            )
+            Toggle(LumaL10n.string(title), isOn: isOn)
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .tint(accent)
+                .labelsHidden()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
+    }
+
+    private var weeklyBinding: Binding<Bool> {
+        Binding(
+            get: { env.preferences.weeklyCleanupEnabled },
+            set: { env.preferences.enableWeeklyReminder($0); env.savePreferences() }
+        )
+    }
+
+    private var monthlyBinding: Binding<Bool> {
+        Binding(
+            get: { env.preferences.monthlyCleanupEnabled },
+            set: { env.preferences.enableMonthlyReminder($0); env.savePreferences() }
+        )
+    }
+
+    private var notifyBinding: Binding<Bool> {
+        Binding(
+            get: { env.preferences.notifyOnCleanup },
+            set: { env.preferences.notifyOnCleanup = $0; env.savePreferences() }
+        )
+    }
+
+    private func badge(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(color)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(color.opacity(0.10), in: Capsule())
     }
 }
 
@@ -694,6 +995,7 @@ struct SettingsView: View {
     @AppStorage("luma.menuBarEnabled") private var menuBarEnabled = false
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.system.rawValue
     @State private var showProbeDetail = false
+    @State private var finderExtensionEnabled = false
 
     private var appVersion: String {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
@@ -747,6 +1049,8 @@ struct SettingsView: View {
         .onAppear {
             menuBarEnabled = env.preferences.menuBarEnabled
             env.permissionGate.refreshFullDiskAccessProbe()
+            FinderExtensionGate.registerEmbeddedExtension()
+            finderExtensionEnabled = FinderExtensionGate.isEnabled()
         }
         .onChange(of: languageCode) { _, newValue in
             env.preferences.languageCode = newValue
@@ -857,6 +1161,7 @@ struct SettingsView: View {
 
                 Button {
                     env.permissionGate.refreshFullDiskAccessProbe()
+                    env.objectWillChange.send()
                 } label: {
                     Label("Re-check", systemImage: "arrow.clockwise")
                 }
@@ -867,49 +1172,116 @@ struct SettingsView: View {
     }
 
     private var finderSizeCard: some View {
-        MetricCard(title: "Finder folder size", systemImage: "finder", accent: LumaTheme.storage) {
-            Text("Luma cannot paint a GB label next to every folder in Finder’s list — Apple does not allow that. It can measure the folder you select.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Text("Right-click a folder → Quick Actions / Services → Folder size in Luma. Or enable the Luma Finder extension (toolbar + context menu). Finder itself can Calculate all sizes in list view options.")
-                .font(.callout)
-                .foregroundStyle(.primary.opacity(0.9))
-                .fixedSize(horizontal: false, vertical: true)
-            Button {
-                if let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") {
-                    NSWorkspace.shared.open(url)
+        let accent: Color = finderExtensionEnabled ? LumaTheme.network : LumaTheme.storage
+        return MetricCard(title: "Finder folder size", systemImage: "finder", accent: accent) {
+            if finderExtensionEnabled {
+                HStack {
+                    statusBadge("Enabled", tint: LumaTheme.network, systemImage: "checkmark.seal.fill")
+                    Spacer(minLength: 0)
                 }
-            } label: {
-                Label("Open Login Items & Extensions", systemImage: "puzzlepiece.extension")
             }
-            .buttonStyle(.bordered)
+            Text(
+                finderExtensionEnabled
+                    ? "The Luma Finder extension is on. It measures the folder you select."
+                    : "Luma measures the folder you select. Finder fills the Size column when Calculate All Sizes is on in view options."
+            )
+            .font(.callout)
+            .foregroundStyle(.primary.opacity(0.9))
+            .fixedSize(horizontal: false, vertical: true)
+            if !finderExtensionEnabled {
+                Text("Right-click a folder → Quick Actions / Services → Folder size in Luma. Or enable the Luma Finder extension (toolbar + context menu). Finder itself can Calculate all sizes in list view options.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    FinderExtensionGate.registerEmbeddedExtension()
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") {
+                        NSWorkspace.shared.open(url)
+                    }
+                } label: {
+                    Label("Open Login Items & Extensions", systemImage: "puzzlepiece.extension")
+                }
+                .buttonStyle(.bordered)
+            }
         }
     }
 
     private var menuBarCard: some View {
         MetricCard(title: "Menu Bar", systemImage: "menubar.rectangle", accent: LumaTheme.battery) {
-            Toggle("Show menu bar extra", isOn: $menuBarEnabled)
-                .accessibilityIdentifier("settings.menuBarEnabled")
-                .onChange(of: menuBarEnabled) { _, newValue in
-                    env.preferences.menuBarEnabled = newValue
-                    env.savePreferences()
-                    if !newValue {
-                        NSApp.setActivationPolicy(.regular)
-                    } else if env.preferences.menuBarHideDock {
-                        NSApp.setActivationPolicy(.accessory)
-                    }
-                }
-
-            Toggle("Hide Dock icon when menu bar enabled", isOn: hideDockBinding)
-                .accessibilityIdentifier("settings.menuBarHideDock")
-                .disabled(!menuBarEnabled)
+            VStack(spacing: 0) {
+                menuSwitchRow(
+                    title: "Show menu bar extra",
+                    symbol: "menubar.rectangle",
+                    isOn: $menuBarEnabled,
+                    enabled: true,
+                    identifier: "settings.menuBarEnabled"
+                )
+                Divider().padding(.leading, 52)
+                menuSwitchRow(
+                    title: "Hide Dock icon when menu bar enabled",
+                    symbol: "dock.rectangle",
+                    isOn: hideDockBinding,
+                    enabled: menuBarEnabled,
+                    identifier: "settings.menuBarHideDock"
+                )
+            }
+            .background(.background.tertiary.opacity(0.55), in: RoundedRectangle(cornerRadius: 12))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(LumaTheme.battery.opacity(0.16), lineWidth: 1)
+            }
 
             Text("Keep Luma in the menu bar for quick access. Hiding the Dock icon turns Luma into an accessory app.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .onChange(of: menuBarEnabled) { _, newValue in
+            env.preferences.menuBarEnabled = newValue
+            env.savePreferences()
+            if !newValue {
+                NSApp.setActivationPolicy(.regular)
+            } else if env.preferences.menuBarHideDock {
+                NSApp.setActivationPolicy(.accessory)
+            }
+        }
+    }
+
+    private func menuSwitchRow(
+        title: String,
+        symbol: String,
+        isOn: Binding<Bool>,
+        enabled: Bool,
+        identifier: String
+    ) -> some View {
+        let tint = enabled && isOn.wrappedValue ? LumaTheme.battery : Color.secondary
+        return HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(tint)
+                .frame(width: 28, height: 28)
+                .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+            Text(LocalizedStringKey(title))
+                .font(.body.weight(.medium))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Text(LumaL10n.string(isOn.wrappedValue ? "Enabled" : "Disabled"))
+                .font(.caption.weight(.medium))
+                .foregroundStyle(isOn.wrappedValue ? LumaTheme.storage : .secondary)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background((isOn.wrappedValue ? LumaTheme.storage : Color.secondary).opacity(0.12), in: Capsule())
+            Toggle(LumaL10n.string(title), isOn: isOn)
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .tint(LumaTheme.battery)
+                .labelsHidden()
+                .disabled(!enabled)
+                .accessibilityIdentifier(identifier)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .opacity(enabled ? 1 : 0.55)
     }
 
     private var metricsCard: some View {
