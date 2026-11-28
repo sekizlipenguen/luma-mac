@@ -258,7 +258,7 @@ struct MacCareView: View {
                 honestyBanner
 
                 if let error = model.errorMessage {
-                    Text(error)
+                    Text(LumaL10n.string(error))
                         .font(.caption)
                         .foregroundStyle(.red)
                         .textSelection(.enabled)
@@ -314,7 +314,7 @@ struct MacCareView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Drops the extra Allow in the Background rows for the same app. Apps and their real helpers stay. macOS asks for an administrator password.")
+            Text("The app stays. An old Launch Agent whose app is gone is moved to Trash. A row with no file has to be switched off in System Settings → General → Login Items.")
         }
         .confirmationDialog(
             "Unregister selected app paths?",
@@ -436,7 +436,7 @@ struct MacCareView: View {
 
     private var backgroundItemsCard: some View {
         MetricCard(title: "Duplicate background items", systemImage: "square.stack.3d.up", accent: LumaTheme.storage) {
-            Text("One app is listed twice in Login Items when macOS keeps an old background registration. The app stays; the extra row is removed.")
+            Text("One app is listed twice in Login Items when an old Launch Agent is still installed. The app stays. A row with no file has to be switched off in System Settings.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -470,7 +470,7 @@ struct MacCareView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(LumaTheme.storage)
                 .disabled(model.isWorking || model.isScanning)
-                Text("Drops the extra Allow in the Background rows for the same app. Apps and their real helpers stay. macOS asks for an administrator password.")
+                Text("The app stays. An old Launch Agent whose app is gone is moved to Trash. A row with no file has to be switched off in System Settings → General → Login Items.")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -658,7 +658,7 @@ struct MacCareView: View {
                             Image(systemName: step.succeeded ? "checkmark.circle.fill" : "xmark.circle.fill")
                                 .foregroundStyle(step.succeeded ? LumaTheme.network : .red)
                                 .font(.caption)
-                            Text(LocalizedStringKey(step.title))
+                            Text(LumaL10n.string(step.title))
                                 .font(.caption)
                             if let detail = step.detail {
                                 Text(detail)

@@ -160,8 +160,17 @@ public enum BackgroundRegistrationCleaner {
     }
 }
 
-/// Reads and edits the current user's BTM store. The store is root-owned; removal asks for an admin password.
+/// Reads the current user's BTM store and removes leftover Launch Agent files.
+/// The store file itself is not writable by other apps, even as root.
 public enum BackgroundItemStore {
+    public static let databaseBlockedMessage = "macOS does not let another app edit the Login Items database. Switch the extra row off in System Settings → General → Login Items & Extensions."
+
+    enum RemovalStep: Equatable {
+        case nest(path: String, bundleIdentifier: String)
+        case trash(path: String)
+        case blocked(name: String)
+    }
+
     public enum StoreError: Error, LocalizedError, Sendable {
         case missingStore
         case unreadable
@@ -230,6 +239,27 @@ public enum BackgroundItemStore {
 
     // MARK: - Store IO
 
+    static func removalSteps(for items: [BackgroundLeftover]) -> [RemovalStep] {
+        items.map { item in
+            if let path = item.plistPath, isAgentPlist(path) {
+                if let bundle = item.keepBundleIdentifier, !bundle.isEmpty {
+                    return .nest(path: path, bundleIdentifier: bundle)
+                }
+                return .trash(path: path)
+            }
+            return .blocked(name: item.name)
+        }
+    }
+
+    /// Launch Agent / Daemon plists only. Never the Background Task Management database.
+    static func isAgentPlist(_ path: String) -> Bool {
+        let standard = URL(fileURLWithPath: path).standardizedFileURL.path
+        guard standard.hasSuffix(".plist") else { return false }
+        guard !standard.contains("/com.apple.backgroundtaskmanagement/") else { return false }
+        guard !standard.contains(".app/Contents/") else { return false }
+        return standard.contains("/Library/LaunchAgents/") || standard.contains("/Library/LaunchDaemons/")
+    }
+
     private static func removeLeftoversSync() throws -> MacCareActionReport {
         let items = leftovers()
         guard !items.isEmpty else {
@@ -237,46 +267,115 @@ public enum BackgroundItemStore {
                 MacCareActionStep(id: "background-none", title: "No duplicate background items", succeeded: true)
             ])
         }
-        guard let source = currentUserStoreURL() else { throw StoreError.missingStore }
-        let original = try Data(contentsOf: source)
-        let edited = try removing(uuids: Set(items.map { $0.uuid.lowercased() }), from: original)
-        for item in items {
-            if let path = item.plistPath, let bundle = item.keepBundleIdentifier {
+        let planned = removalSteps(for: items)
+        var nested: [String] = []
+        var trashed: [String] = []
+        var blocked: [String] = []
+        var systemPlists: [String] = []
+
+        for step in planned {
+            switch step {
+            case .nest(let path, let bundle):
                 associateLaunchAgent(at: path, bundleIdentifier: bundle)
+                reloadAgent(at: path)
+                nested.append((launchLabel(at: path) ?? URL(fileURLWithPath: path).lastPathComponent))
+            case .trash(let path):
+                if needsRoot(path) {
+                    systemPlists.append(path)
+                } else if trashUserAgent(at: path) {
+                    trashed.append(URL(fileURLWithPath: path).lastPathComponent)
+                } else {
+                    blocked.append(URL(fileURLWithPath: path).lastPathComponent)
+                }
+            case .blocked(let name):
+                blocked.append(name)
             }
         }
-        let temp = FileManager.default.temporaryDirectory
-            .appendingPathComponent("luma-btm-\(UUID().uuidString).btm")
-        try edited.write(to: temp, options: .atomic)
-        defer { try? FileManager.default.removeItem(at: temp) }
 
-        let uid = getuid()
-        let script = """
-        set -e
-        cp \(shellQuoted(source.path)) \(shellQuoted(source.path + ".luma-bak"))
-        cp \(shellQuoted(temp.path)) \(shellQuoted(source.path))
-        chown root:wheel \(shellQuoted(source.path))
-        chmod 644 \(shellQuoted(source.path))
-        launchctl kickstart -k system/com.apple.backgroundtaskmanagementd || true
-        launchctl kickstart -k gui/\(uid)/com.apple.backgroundtaskmanagement.agent || true
-        """
+        if !systemPlists.isEmpty {
+            try removeSystemAgents(at: systemPlists)
+            trashed.append(contentsOf: systemPlists.map { URL(fileURLWithPath: $0).lastPathComponent })
+        }
+
+        var steps: [MacCareActionStep] = []
+        if !nested.isEmpty {
+            steps.append(MacCareActionStep(
+                id: "background-nested",
+                title: "Kept the extra agent under its app",
+                succeeded: true,
+                detail: nested.sorted().joined(separator: ", ")
+            ))
+        }
+        if !trashed.isEmpty {
+            steps.append(MacCareActionStep(
+                id: "background-trashed",
+                title: "Moved leftover agents to Trash",
+                succeeded: true,
+                detail: trashed.sorted().joined(separator: ", ")
+            ))
+        }
+        if !blocked.isEmpty {
+            steps.append(MacCareActionStep(
+                id: "background-blocked",
+                title: databaseBlockedMessage,
+                succeeded: false,
+                detail: blocked.sorted().joined(separator: ", ")
+            ))
+        }
+        return MacCareActionReport(steps: steps)
+    }
+
+    private static func needsRoot(_ path: String) -> Bool {
+        !path.contains("/Users/")
+    }
+
+    private static func trashUserAgent(at path: String) -> Bool {
+        guard isAgentPlist(path), !needsRoot(path) else { return false }
+        if let label = launchLabel(at: path) {
+            _ = run("/bin/launchctl", ["bootout", "gui/\(getuid())/\(label)"])
+        }
+        do {
+            try FileManager.default.trashItem(at: URL(fileURLWithPath: path), resultingItemURL: nil)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    private static func reloadAgent(at path: String) {
+        guard !needsRoot(path), let label = launchLabel(at: path) else { return }
+        let domain = "gui/\(getuid())"
+        _ = run("/bin/launchctl", ["bootout", "\(domain)/\(label)"])
+        _ = run("/bin/launchctl", ["bootstrap", domain, path])
+    }
+
+    private static func launchLabel(at path: String) -> String? {
+        guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)),
+              let dict = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              let label = dict["Label"] as? String,
+              !label.isEmpty
+        else { return nil }
+        return label
+    }
+
+    private static func removeSystemAgents(at paths: [String]) throws {
+        let lines = paths.filter(isAgentPlist).filter(needsRoot).map { path in
+            let quoted = shellQuoted(path)
+            let label = launchLabel(at: path).map { "launchctl bootout system/\($0) || true\n" } ?? ""
+            return """
+            \(label)rm -f \(quoted)
+            """
+        }
+        guard !lines.isEmpty else { return }
+        let script = "set -e\n" + lines.joined(separator: "\n")
         let (status, stdout, stderr) = try runPrivileged(script)
         if status != 0 {
             let combined = (stderr + "\n" + stdout).trimmingCharacters(in: .whitespacesAndNewlines)
             if combined.localizedCaseInsensitiveContains("cancel") || combined.contains("(-128)") {
                 throw StoreError.cancelled
             }
-            throw StoreError.failed(combined.isEmpty ? "Could not update background items (status \(status))" : combined)
+            throw StoreError.failed(databaseBlockedMessage)
         }
-        let names = items.map(\.name).sorted().joined(separator: ", ")
-        return MacCareActionReport(steps: [
-            MacCareActionStep(
-                id: "background-removed",
-                title: "Removed extra background registrations",
-                succeeded: true,
-                detail: names
-            )
-        ])
     }
 
     private static func loadStoreData() throws -> Data {

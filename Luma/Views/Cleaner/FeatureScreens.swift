@@ -312,6 +312,12 @@ struct CleanerView: View {
                 ))
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
+                if let failure = result.failedPaths.first {
+                    Text(LumaL10n.string(failure))
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 8)
             badge(modeTitle(result.mode), color: modeColor(result.mode))
@@ -354,7 +360,7 @@ struct CleanerView: View {
                     .foregroundStyle(.secondary)
             }
             if let error = model.errorMessage {
-                Text(error).font(.caption).foregroundStyle(.red)
+                Text(LumaL10n.string(error)).font(.caption).foregroundStyle(.red)
             }
             HStack(spacing: 10) {
                 Button(LumaL10n.string("Dry Run")) {

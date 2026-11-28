@@ -612,7 +612,7 @@ public struct DockerCleanupRule: CleanupRule {
 public struct DuplicateBackgroundItemsRule: CleanupRule {
     public let id = "duplicate-background-items"
     public let title = "Duplicate background items"
-    public let explanation = "One app is listed twice in Login Items when macOS keeps an old background registration. The app stays; the extra row is removed. macOS asks for an administrator password."
+    public let explanation = "One app is listed twice in Login Items when an old Launch Agent is still installed. The app stays. An agent whose app is gone is moved to Trash. A row with no file has to be switched off in System Settings."
     public let riskLevel = CleanupRiskLevel.caution
     public let category = "General"
     public let isAvailable = true
@@ -648,18 +648,33 @@ public struct DuplicateBackgroundItemsRule: CleanupRule {
                 finishedAt: .now
             )
         }
-        let report = try await BackgroundItemStore.removeLeftovers()
-        let removed = report.steps.filter(\.succeeded).compactMap(\.detail)
-        return CleanupResult(
-            ruleID: id,
-            mode: mode,
-            estimatedBytes: 0,
-            recoveredBytes: 0,
-            movedToTrash: [],
-            deletedPaths: removed,
-            failedPaths: report.cancelled ? ["Authentication cancelled"] : [],
-            startedAt: started,
-            finishedAt: .now
-        )
+        do {
+            let report = try await BackgroundItemStore.removeLeftovers()
+            let removed = report.steps.filter(\.succeeded).compactMap(\.detail)
+            let failed = report.steps.filter { !$0.succeeded }.map(\.title)
+            return CleanupResult(
+                ruleID: id,
+                mode: mode,
+                estimatedBytes: 0,
+                recoveredBytes: 0,
+                movedToTrash: [],
+                deletedPaths: removed,
+                failedPaths: failed,
+                startedAt: started,
+                finishedAt: .now
+            )
+        } catch {
+            return CleanupResult(
+                ruleID: id,
+                mode: mode,
+                estimatedBytes: 0,
+                recoveredBytes: 0,
+                movedToTrash: [],
+                deletedPaths: [],
+                failedPaths: [error.localizedDescription],
+                startedAt: started,
+                finishedAt: .now
+            )
+        }
     }
 }

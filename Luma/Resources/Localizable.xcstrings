@@ -52413,6 +52413,108 @@
         "ko": { "stringUnit": { "state": "translated", "value": "모두 끄기" } },
         "zh-Hans": { "stringUnit": { "state": "translated", "value": "全部关闭" } }
       }
+    },
+    "One app is listed twice in Login Items when an old Launch Agent is still installed. The app stays. An agent whose app is gone is moved to Trash. A row with no file has to be switched off in System Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "One app is listed twice in Login Items when an old Launch Agent is still installed. The app stays. An agent whose app is gone is moved to Trash. A row with no file has to be switched off in System Settings." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Eski bir Launch Agent duruyorsa uygulama Giriş Öğeleri’nde iki kez görünür. Uygulama kalır. Uygulaması silinmiş ajan Çöp’e gider. Dosyası kalmayan satır Sistem Ayarları’ndan kapatılır." } },
+        "de": { "stringUnit": { "state": "translated", "value": "Eine App steht zweimal bei den Anmeldeobjekten, wenn ein alter Launch Agent noch liegt. Die App bleibt. Ein Agent ohne App wandert in den Papierkorb. Eine Zeile ohne Datei schaltest du in den Systemeinstellungen aus." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Une app apparaît deux fois dans les éléments d’ouverture si un ancien agent Launch est encore là. L’app reste. L’agent dont l’app a disparu va à la Corbeille. Une ligne sans fichier se désactive dans Réglages Système." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Una app aparece dos veces en los ítems de inicio si queda un Launch Agent antiguo. La app se queda. El agente cuya app ya no está va a la Papelera. Una fila sin archivo se apaga en Ajustes del Sistema." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Un’app compare due volte negli elementi di login se resta un vecchio Launch Agent. L’app resta. L’agent della app assente va nel Cestino. Una riga senza file si spegne in Impostazioni di Sistema." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Um app aparece duas vezes nos itens de início se ainda existe um Launch Agent antigo. O app fica. O agente do app que sumiu vai para o Lixo. Uma linha sem arquivo é desligada nos Ajustes do Sistema." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Приложение показано дважды во входе, если остался старый Launch Agent. Приложение остаётся. Агент удалённого приложения уходит в Корзину. Строку без файла выключают в Системных настройках." } },
+        "ar": { "stringUnit": { "state": "translated", "value": "يظهر التطبيق مرتين في عناصر الدخول إذا بقي Launch Agent قديم. يبقى التطبيق. ينقل الوكيل الذي اختفى تطبيقه إلى سلة المهملات. الصف بلا ملف يُوقف من إعدادات النظام." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "古いLaunch Agentが残っていると、ログイン項目に同じアプリが2つ出ます。アプリは残ります。アプリが消えたエージェントはゴミ箱へ移します。ファイルのない行はシステム設定でオフにします。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "이전 Launch Agent가 남아 있으면 로그인 항목에 같은 앱이 두 번 보입니다. 앱은 남습니다. 앱이 없는 에이전트는 휴지통으로 옮깁니다. 파일이 없는 줄은 시스템 설정에서 끕니다." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "如果还留着旧的 Launch Agent，同一个 App 会在登录项里出现两次。App 会留下。所属 App 已不在的代理会移到废纸篓。没有文件的那一行要在系统设置里关闭。" } }
+      }
+    },
+    "The app stays. An old Launch Agent whose app is gone is moved to Trash. A row with no file has to be switched off in System Settings → General → Login Items.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The app stays. An old Launch Agent whose app is gone is moved to Trash. A row with no file has to be switched off in System Settings → General → Login Items." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Uygulama kalır. Uygulaması silinmiş eski Launch Agent Çöp’e gider. Dosyası kalmayan satır Sistem Ayarları → Genel → Giriş Öğeleri’nden kapatılır." } },
+        "de": { "stringUnit": { "state": "translated", "value": "Die App bleibt. Ein alter Launch Agent ohne App wandert in den Papierkorb. Eine Zeile ohne Datei schaltest du unter Systemeinstellungen → Allgemein → Anmeldeobjekte aus." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "L’app reste. Un ancien agent Launch dont l’app a disparu va à la Corbeille. Une ligne sans fichier se désactive dans Réglages Système → Général → Ouverture." } },
+        "es": { "stringUnit": { "state": "translated", "value": "La app se queda. Un Launch Agent antiguo cuya app ya no está va a la Papelera. Una fila sin archivo se apaga en Ajustes del Sistema → General → Ítems de inicio." } },
+        "it": { "stringUnit": { "state": "translated", "value": "L’app resta. Un vecchio Launch Agent della app assente va nel Cestino. Una riga senza file si spegne in Impostazioni di Sistema → Generali → Elementi di login." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "O app fica. Um Launch Agent antigo do app que sumiu vai para o Lixo. Uma linha sem arquivo é desligada em Ajustes do Sistema → Geral → Itens de Início." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Приложение остаётся. Старый Launch Agent удалённого приложения уходит в Корзину. Строку без файла выключают в Системных настройках → Основные → Объекты входа." } },
+        "ar": { "stringUnit": { "state": "translated", "value": "يبقى التطبيق. ينقل Launch Agent القديم الذي اختفى تطبيقه إلى سلة المهملات. الصف بلا ملف يُوقف من إعدادات النظام ← عام ← عناصر الدخول." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "アプリは残ります。アプリが消えた古いLaunch Agentはゴミ箱へ移します。ファイルのない行はシステム設定 → 一般 → ログイン項目でオフにします。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "앱은 남습니다. 앱이 없는 이전 Launch Agent는 휴지통으로 옮깁니다. 파일이 없는 줄은 시스템 설정 → 일반 → 로그인 항목에서 끕니다." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "App 会留下。所属 App 已不在的旧 Launch Agent 会移到废纸篓。没有文件的那一行要在系统设置 → 通用 → 登录项里关闭。" } }
+      }
+    },
+    "One app is listed twice in Login Items when an old Launch Agent is still installed. The app stays. A row with no file has to be switched off in System Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "One app is listed twice in Login Items when an old Launch Agent is still installed. The app stays. A row with no file has to be switched off in System Settings." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Eski bir Launch Agent duruyorsa uygulama Giriş Öğeleri’nde iki kez görünür. Uygulama kalır. Dosyası kalmayan satır Sistem Ayarları’ndan kapatılır." } },
+        "de": { "stringUnit": { "state": "translated", "value": "Eine App steht zweimal bei den Anmeldeobjekten, wenn ein alter Launch Agent noch liegt. Die App bleibt. Eine Zeile ohne Datei schaltest du in den Systemeinstellungen aus." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Une app apparaît deux fois dans les éléments d’ouverture si un ancien agent Launch est encore là. L’app reste. Une ligne sans fichier se désactive dans Réglages Système." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Una app aparece dos veces en los ítems de inicio si queda un Launch Agent antiguo. La app se queda. Una fila sin archivo se apaga en Ajustes del Sistema." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Un’app compare due volte negli elementi di login se resta un vecchio Launch Agent. L’app resta. Una riga senza file si spegne in Impostazioni di Sistema." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Um app aparece duas vezes nos itens de início se ainda existe um Launch Agent antigo. O app fica. Uma linha sem arquivo é desligada nos Ajustes do Sistema." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Приложение показано дважды во входе, если остался старый Launch Agent. Приложение остаётся. Строку без файла выключают в Системных настройках." } },
+        "ar": { "stringUnit": { "state": "translated", "value": "يظهر التطبيق مرتين في عناصر الدخول إذا بقي Launch Agent قديم. يبقى التطبيق. الصف بلا ملف يُوقف من إعدادات النظام." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "古いLaunch Agentが残っていると、ログイン項目に同じアプリが2つ出ます。アプリは残ります。ファイルのない行はシステム設定でオフにします。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "이전 Launch Agent가 남아 있으면 로그인 항목에 같은 앱이 두 번 보입니다. 앱은 남습니다. 파일이 없는 줄은 시스템 설정에서 끕니다." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "如果还留着旧的 Launch Agent，同一个 App 会在登录项里出现两次。App 会留下。没有文件的那一行要在系统设置里关闭。" } }
+      }
+    },
+    "macOS does not let another app edit the Login Items database. Switch the extra row off in System Settings → General → Login Items & Extensions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "macOS does not let another app edit the Login Items database. Switch the extra row off in System Settings → General → Login Items & Extensions." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "macOS Giriş Öğeleri veritabanını başka uygulamaya yazdırmaz. Fazla satırı Sistem Ayarları → Genel → Giriş Öğeleri ve Uzantılar’dan kapatın." } },
+        "de": { "stringUnit": { "state": "translated", "value": "macOS lässt keine andere App die Anmeldeobjekte-Datenbank schreiben. Schalte die zusätzliche Zeile unter Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen aus." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "macOS n’autorise pas une autre app à modifier la base des éléments d’ouverture. Désactive la ligne en trop dans Réglages Système → Général → Ouverture et extensions." } },
+        "es": { "stringUnit": { "state": "translated", "value": "macOS no deja que otra app edite la base de ítems de inicio. Apaga la fila extra en Ajustes del Sistema → General → Ítems de inicio y extensiones." } },
+        "it": { "stringUnit": { "state": "translated", "value": "macOS non lascia modificare a un’altra app il database degli elementi di login. Spegni la riga in più in Impostazioni di Sistema → Generali → Elementi di login ed estensioni." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "O macOS não deixa outro app editar a base de itens de início. Desligue a linha extra em Ajustes do Sistema → Geral → Itens de Início e Extensões." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "macOS не даёт другому приложению менять базу объектов входа. Выключите лишнюю строку в Системных настройках → Основные → Объекты входа и расширения." } },
+        "ar": { "stringUnit": { "state": "translated", "value": "لا يسمح macOS لتطبيق آخر بتعديل قاعدة عناصر الدخول. أوقف الصف الزائد من إعدادات النظام ← عام ← عناصر الدخول والملحقات." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "macOSは他のアプリにログイン項目データベースを書き換えさせません。余分な行はシステム設定 → 一般 → ログイン項目と機能拡張でオフにしてください。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "macOS는 다른 앱이 로그인 항목 데이터베이스를 고치게 두지 않습니다. 여분 줄은 시스템 설정 → 일반 → 로그인 항목 및 확장에서 끄세요." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "macOS 不允许其他 App 改写登录项数据库。请在系统设置 → 通用 → 登录项与扩展中关掉多余的那一行。" } }
+      }
+    },
+    "Kept the extra agent under its app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Kept the extra agent under its app" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Fazla ajan uygulamasının altında kaldı" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Zusätzlicher Agent bleibt unter seiner App" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "L’agent en trop reste sous son app" } },
+        "es": { "stringUnit": { "state": "translated", "value": "El agente extra sigue bajo su app" } },
+        "it": { "stringUnit": { "state": "translated", "value": "L’agent extra resta sotto la sua app" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "O agente extra ficou sob o app" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Лишний агент оставлен у своего приложения" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "بقي الوكيل الزائد تحت تطبيقه" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "余分なエージェントはアプリの下に残しました" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "여분 에이전트는 해당 앱 아래에 남겼습니다" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "多余的代理仍留在所属 App 下" } }
+      }
+    },
+    "Moved leftover agents to Trash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Moved leftover agents to Trash" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Kalan ajanlar Çöp’e taşındı" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Übrige Agenten in den Papierkorb gelegt" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Agents restants placés dans la Corbeille" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Agentes sobrantes movidos a la Papelera" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Agent rimasti spostati nel Cestino" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Agentes restantes movidos para o Lixo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Оставшиеся агенты перемещены в Корзину" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "نُقل الوكلاء المتبقون إلى سلة المهملات" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "残ったエージェントをゴミ箱へ移しました" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "남은 에이전트를 휴지통으로 옮겼습니다" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "已将残留代理移到废纸篓" } }
+      }
     }
   },
   "version": "1.1"

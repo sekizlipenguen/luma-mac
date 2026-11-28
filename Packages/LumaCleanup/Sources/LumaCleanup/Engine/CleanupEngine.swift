@@ -24,7 +24,23 @@ public actor CleanupEngine: CleanupEngineProviding {
         var results: [CleanupResult] = []
         for rule in rules where ruleIDs.contains(rule.id) {
             try Task.checkCancellation()
-            let outcome = try await rule.execute(mode: mode)
+            let outcome: CleanupResult
+            do {
+                outcome = try await rule.execute(mode: mode)
+            } catch {
+                let now = Date()
+                outcome = CleanupResult(
+                    ruleID: rule.id,
+                    mode: mode,
+                    estimatedBytes: 0,
+                    recoveredBytes: 0,
+                    movedToTrash: [],
+                    deletedPaths: [],
+                    failedPaths: [error.localizedDescription],
+                    startedAt: now,
+                    finishedAt: now
+                )
+            }
             results.append(outcome)
             let entry = OperationLogEntry(
                 ruleID: rule.id,

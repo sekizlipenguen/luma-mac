@@ -59,6 +59,45 @@ final class BackgroundRegistrationTests: XCTestCase {
         XCTAssertEqual(leftovers.first?.plistPath, "/Users/me/Library/LaunchAgents/dev.luma.app.schedule.plist")
     }
 
+    func testRemovalNeverTargetsTheBackgroundDatabase() {
+        let steps = BackgroundItemStore.removalSteps(for: [
+            BackgroundLeftover(
+                uuid: "agent",
+                name: "Luma",
+                identifier: "8.dev.luma.app.schedule",
+                detail: BackgroundRegistrationCleaner.sameAppDetail,
+                plistPath: "/Users/me/Library/LaunchAgents/dev.luma.app.schedule.plist",
+                keepBundleIdentifier: "dev.luma.app"
+            ),
+            BackgroundLeftover(
+                uuid: "gone",
+                name: "BitLocker",
+                identifier: "8.com.example.one",
+                detail: BackgroundRegistrationCleaner.missingAppDetail,
+                plistPath: "/Users/me/Library/LaunchAgents/com.example.one.plist"
+            ),
+            BackgroundLeftover(
+                uuid: "ghost",
+                name: "OldApp",
+                identifier: "8.com.example.ghost",
+                detail: BackgroundRegistrationCleaner.missingAppDetail
+            ),
+            BackgroundLeftover(
+                uuid: "db",
+                name: "Store",
+                identifier: "btm",
+                detail: BackgroundRegistrationCleaner.missingAppDetail,
+                plistPath: "/private/var/db/com.apple.backgroundtaskmanagement/BackgroundItems-v18.btm"
+            )
+        ])
+        XCTAssertEqual(steps, [
+            .nest(path: "/Users/me/Library/LaunchAgents/dev.luma.app.schedule.plist", bundleIdentifier: "dev.luma.app"),
+            .trash(path: "/Users/me/Library/LaunchAgents/com.example.one.plist"),
+            .blocked(name: "OldApp"),
+            .blocked(name: "Store")
+        ])
+    }
+
     func testMissingAppRowsAreLeftovers() {
         let items = [
             BackgroundRegistration(
