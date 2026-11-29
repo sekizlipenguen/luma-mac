@@ -1,22 +1,24 @@
 import AppKit
 import SwiftUI
+import LumaCore
 import LumaSupport
 import LumaUI
 
 struct FolderSizePanel: View {
     @Bindable var session: FolderSizeSession
+    @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.system.rawValue
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Folder size")
+            Text(LumaL10n.string("Folder size"))
                 .font(.headline)
-            Text("Totals include files inside the folder (allocated size). Large folders take a while — same walk as Storage.")
+            Text(LumaL10n.string("Totals include files inside the folder (allocated size). Large folders take a while — same walk as Storage."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             if session.rows.isEmpty {
-                Text("Select a folder in Finder, then use Quick Actions / Services → Folder size in Luma.")
+                Text(LumaL10n.string("Select a folder in Finder, then use Quick Actions / Services → Folder size in Luma."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } else {
@@ -38,7 +40,7 @@ struct FolderSizePanel: View {
                             ProgressView()
                                 .controlSize(.small)
                         } else if let error = row.errorMessage {
-                            Text(error)
+                            Text(LumaL10n.string(error))
                                 .font(.caption)
                                 .foregroundStyle(.orange)
                                 .lineLimit(2)
@@ -53,6 +55,15 @@ struct FolderSizePanel: View {
         }
         .padding(16)
         .frame(minWidth: 420, idealWidth: 460, maxWidth: 560)
+        .onAppear { applyWindowTitle() }
+        .onChange(of: languageCode) { _, _ in applyWindowTitle() }
+    }
+
+    private func applyWindowTitle() {
+        let title = LumaL10n.string("Folder size")
+        for window in NSApp.windows where window.identifier?.rawValue == "folder-size" {
+            window.title = title
+        }
     }
 
     private func abbreviatedHome(_ path: String) -> String {

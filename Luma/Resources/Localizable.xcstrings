@@ -4636,6 +4636,48 @@
         }
       }
     },
+    "Temporary Build Leftovers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Temporary Build Leftovers" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Geçici Derleme Artıkları" } }
+      }
+    },
+    "Large build leftovers in the system temporary folder, separate from your personal temp folder: copied projects, package folders, Android or iOS build output, DerivedData, archives, and emulator images. Small system files and anything changed in the last few hours are left out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Large build leftovers in the system temporary folder, separate from your personal temp folder: copied projects, package folders, Android or iOS build output, DerivedData, archives, and emulator images. Small system files and anything changed in the last few hours are left out." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Kişisel geçici klasörden ayrı, sistem geçici klasöründeki büyük derleme artıkları: kopyalanmış projeler, paket klasörleri, Android veya iOS derleme çıktısı, DerivedData, arşivler ve emülatör görüntüleri. Küçük sistem dosyaları ve son birkaç saatte değişenler listelenmez." } }
+      }
+    },
+    "Editor Caches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Editor Caches" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Editör Önbellekleri" } }
+      }
+    },
+    "Old editor version caches and the built-in browser cache. Chats, extensions, and saved pages stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Old editor version caches and the built-in browser cache. Chats, extensions, and saved pages stay." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Eski editör sürümlerinin ve gömülü tarayıcının önbelleği. Sohbetler, eklentiler ve kayıtlı sayfalar durur." } }
+      }
+    },
+    "App Temporary Files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "App Temporary Files" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Uygulama Geçici Dosyaları" } }
+      }
+    },
+    "Large temporary files left inside an app, such as leftover browser data. Account data, documents, and anything changed in the last few hours stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Large temporary files left inside an app, such as leftover browser data. Account data, documents, and anything changed in the last few hours stay." } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Bir uygulamanın kendi geçici klasöründe biriken büyük dosyalar, örneğin tarayıcı artığı. Hesap verisi, belgeler ve son birkaç saatte değişenler durur." } }
+      }
+    },
     "Android Build Cache": {
       "extractionState": "manual",
       "localizations": {
@@ -52514,6 +52556,23 @@
         "ja": { "stringUnit": { "state": "translated", "value": "残ったエージェントをゴミ箱へ移しました" } },
         "ko": { "stringUnit": { "state": "translated", "value": "남은 에이전트를 휴지통으로 옮겼습니다" } },
         "zh-Hans": { "stringUnit": { "state": "translated", "value": "已将残留代理移到废纸篓" } }
+      }
+    },
+    "Show selected folder size in Luma": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show selected folder size in Luma" } },
+        "tr": { "stringUnit": { "state": "translated", "value": "Seçili klasörün boyutunu Luma’da göster" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Größe des ausgewählten Ordners in Luma anzeigen" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Afficher la taille du dossier sélectionné dans Luma" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mostrar el tamaño de la carpeta seleccionada en Luma" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Mostra in Luma la dimensione della cartella selezionata" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Mostrar no Luma o tamanho da pasta selecionada" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "選択したフォルダのサイズを Luma で表示" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "선택한 폴더 크기를 Luma에서 보기" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "在 Luma 中显示所选文件夹的大小" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Показать в Luma размер выбранной папки" } },
+        "ar": { "stringUnit": { "state": "translated", "value": "إظهار حجم المجلد المحدد في Luma" } }
       }
     }
   },

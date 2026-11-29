@@ -101,13 +101,21 @@ final class AppsViewModel {
     func performUninstall(mode: CleanupExecutionMode) async {
         guard let report else { return }
         let items = report.items.filter { selectedResidue.contains($0.id) }
+        errorMessage = nil
         do {
-            lastResult = try await uninstall.uninstall(items: items, mode: mode)
-            if mode != .dryRun {
+            let result = try await uninstall.uninstall(items: items, mode: mode)
+            lastResult = result
+            if !result.failedPaths.isEmpty {
+                errorMessage = result.failedPaths.joined(separator: "\n")
+            }
+            let removed = !result.movedToTrash.isEmpty || !result.deletedPaths.isEmpty
+            if mode != .dryRun, removed {
                 await load()
                 self.report = nil
                 selected = nil
             }
+        } catch LumaError.cancelled {
+            errorMessage = "Authentication cancelled"
         } catch {
             errorMessage = error.localizedDescription
         }

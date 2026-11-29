@@ -6,7 +6,7 @@ final class TemporaryBuildLeftoverTests: XCTestCase {
         let general = CleanupRuleCatalog.generalRules()
         let ids = general.map(\.id)
         XCTAssertEqual(Array(ids.prefix(3)), ["user-caches", "system-tmp-user", "diagnostic-reports"])
-        XCTAssertEqual(ids.last, "temporary-build-leftovers")
+        XCTAssertEqual(ids.suffix(2), ["temporary-build-leftovers", "app-container-temp"])
         let rule = general.first { $0.id == "temporary-build-leftovers" }
         XCTAssertEqual(rule?.title, TemporaryBuildLeftoverRule.titleText)
         XCTAssertEqual(rule?.explanation, TemporaryBuildLeftoverRule.explanationText)

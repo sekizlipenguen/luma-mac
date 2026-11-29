@@ -223,20 +223,47 @@ public actor UninstallSession {
         var deleted: [String] = []
         var failed: [String] = []
         var recovered: UInt64 = 0
+        var needsAdmin: [AppResidueItem] = []
 
         for item in items {
             do {
                 try PathSafety.assertSafeForDeletion(item.url.path)
                 if mode == .trash {
-                    try await MainActor.run { try FileIO.moveToTrash(item.url) }
-                    moved.append(item.url.path)
+                    do {
+                        try await MainActor.run { try FileIO.moveToTrash(item.url) }
+                        moved.append(item.url.path)
+                        recovered += item.byteCount
+                    } catch {
+                        if PrivilegedTrash.isPermissionDenied(error),
+                           PrivilegedTrash.allows(item.url.path) {
+                            needsAdmin.append(item)
+                        } else {
+                            failed.append("\(item.url.path) — \(error.localizedDescription)")
+                        }
+                    }
                 } else {
                     try FileIO.removePermanently(item.url)
                     deleted.append(item.url.path)
+                    recovered += item.byteCount
                 }
-                recovered += item.byteCount
             } catch {
-                failed.append(item.url.path)
+                failed.append("\(item.url.path) — \(error.localizedDescription)")
+            }
+        }
+
+        if !needsAdmin.isEmpty {
+            do {
+                try PrivilegedTrash.moveToUserTrash(needsAdmin.map(\.url))
+                for item in needsAdmin {
+                    moved.append(item.url.path)
+                    recovered += item.byteCount
+                }
+            } catch LumaError.cancelled {
+                throw LumaError.cancelled
+            } catch {
+                for item in needsAdmin {
+                    failed.append("\(item.url.path) — \(error.localizedDescription)")
+                }
             }
         }
 
@@ -250,6 +277,81 @@ public actor UninstallSession {
             failedPaths: failed,
             startedAt: started,
             finishedAt: .now
+        )
+    }
+}
+
+/// Moves a root-owned app into the user's Trash after an admin password.
+/// `FileManager.trashItem` fails on those bundles and used to report success of 0 bytes.
+enum PrivilegedTrash {
+    static func allows(_ path: String, home: String = NSHomeDirectory()) -> Bool {
+        let standard = (path as NSString).standardizingPath
+        if standard.contains("\n") || standard.contains("\0") { return false }
+        if PathSafety.isDenied(standard, home: home) { return false }
+        if standard == "/Applications" || standard == home || standard == "/Users" { return false }
+        if standard.hasPrefix("/Applications/") { return standard.contains(".app/") || standard.hasSuffix(".app") }
+        return standard.hasPrefix(home + "/")
+    }
+
+    static func isPermissionDenied(_ error: Error) -> Bool {
+        let ns = error as NSError
+        if ns.domain == NSCocoaErrorDomain && (ns.code == 513 || ns.code == 257) { return true }
+        if ns.domain == NSPOSIXErrorDomain && (ns.code == 1 || ns.code == 13) { return true }
+        let text = ns.localizedDescription.lowercased()
+        return text.contains("permission") || text.contains("not permitted") || text.contains("izin")
+    }
+
+    static func moveToUserTrash(_ urls: [URL]) throws {
+        let home = NSHomeDirectory()
+        let paths = urls.map { ($0.path as NSString).standardizingPath }
+        guard paths.allSatisfy({ allows($0, home: home) }) else {
+            throw LumaError.permissionDenied("Refusing to move a path outside Applications or your home folder")
+        }
+        let trash = (home as NSString).appendingPathComponent(".Trash")
+        var lines = ["set -eu", "mkdir -p \(shellQuoted(trash))"]
+        for path in paths {
+            let name = URL(fileURLWithPath: path).lastPathComponent
+            let dest = (trash as NSString).appendingPathComponent("\(name) \(UUID().uuidString)")
+            lines.append("if [ -e \(shellQuoted(path)) ]; then /bin/mv \(shellQuoted(path)) \(shellQuoted(dest)); fi")
+        }
+        let script = lines.joined(separator: "\n")
+        let file = FileManager.default.temporaryDirectory
+            .appendingPathComponent("luma-uninstall-\(UUID().uuidString).sh")
+        try script.write(to: file, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let appleScript = "do shell script \"/bin/bash \(shellQuoted(file.path))\" with administrator privileges"
+        let (status, stdout, stderr) = run("/usr/bin/osascript", ["-e", appleScript])
+        if status != 0 {
+            let combined = (stderr + "\n" + stdout).trimmingCharacters(in: .whitespacesAndNewlines)
+            if combined.localizedCaseInsensitiveContains("cancel") || combined.contains("(-128)") {
+                throw LumaError.cancelled
+            }
+            throw LumaError.ioFailure(combined.isEmpty ? "Could not move the app to Trash" : combined)
+        }
+    }
+
+    private static func shellQuoted(_ value: String) -> String {
+        "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
+    }
+
+    private static func run(_ executable: String, _ arguments: [String]) -> (Int32, String, String) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = arguments
+        let out = Pipe()
+        let err = Pipe()
+        process.standardOutput = out
+        process.standardError = err
+        do {
+            try process.run()
+            process.waitUntilExit()
+        } catch {
+            return (-1, "", error.localizedDescription)
+        }
+        return (
+            process.terminationStatus,
+            String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? "",
+            String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
         )
     }
 }

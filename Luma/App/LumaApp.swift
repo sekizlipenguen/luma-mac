@@ -94,6 +94,8 @@ struct LumaApp: App {
 
         Window("Folder size", id: "folder-size") {
             FolderSizePanel(session: FolderSizeSession.shared)
+                .environment(\.locale, appLocale)
+                .id(languageCode)
         }
         .windowResizability(.contentSize)
     }

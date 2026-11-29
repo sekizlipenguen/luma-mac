@@ -274,8 +274,10 @@ public enum CleanupRuleCatalog {
                 }
             ),
             DuplicateBackgroundItemsRule(),
+            EditorAppCacheRule(),
             // Last on purpose: the cleaner pre-selects the first three rules.
-            TemporaryBuildLeftoverRule()
+            TemporaryBuildLeftoverRule(),
+            AppContainerTemporaryFileRule()
         ]
     }
 

@@ -23,7 +23,7 @@ final class LumaFinderSync: FIFinderSync {
     override var toolbarItemName: String { "Luma" }
 
     override var toolbarItemToolTip: String {
-        "Show selected folder size in Luma"
+        FinderSyncCopy.string("Show selected folder size in Luma")
     }
 
     override var toolbarItemImage: NSImage {
@@ -35,7 +35,7 @@ final class LumaFinderSync: FIFinderSync {
     override func menu(for menuKind: FIMenuKind) -> NSMenu {
         let menu = NSMenu(title: "")
         let item = NSMenuItem(
-            title: "Folder size in Luma",
+            title: FinderSyncCopy.string("Folder size in Luma"),
             action: #selector(showFolderSize(_:)),
             keyEquivalent: ""
         )
@@ -56,5 +56,33 @@ final class LumaFinderSync: FIFinderSync {
         components.queryItems = urls.map { URLQueryItem(name: "path", value: $0.path) }
         guard let url = components.url else { return }
         NSWorkspace.shared.open(url)
+    }
+}
+
+/// Finder extension runs outside Luma, so it reads the app’s language and string catalog.
+enum FinderSyncCopy {
+    static func string(_ key: String) -> String {
+        let bundle = hostAppBundle() ?? .main
+        if let code = languageCode(), code != "system",
+           let path = bundle.path(forResource: code, ofType: "lproj"),
+           let localized = Bundle(path: path) {
+            let value = localized.localizedString(forKey: key, value: key, table: "Localizable")
+            if value != key { return value }
+        }
+        return bundle.localizedString(forKey: key, value: key, table: "Localizable")
+    }
+
+    private static func languageCode() -> String? {
+        CFPreferencesCopyAppValue("luma.languageCode" as CFString, "dev.luma.app" as CFString) as? String
+    }
+
+    /// `Luma.app/Contents/PlugIns/LumaFinderSync.appex`
+    private static func hostAppBundle() -> Bundle? {
+        let appURL = Bundle.main.bundleURL
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        guard appURL.pathExtension == "app" else { return nil }
+        return Bundle(url: appURL)
     }
 }

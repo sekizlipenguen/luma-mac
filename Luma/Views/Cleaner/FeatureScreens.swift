@@ -658,6 +658,14 @@ struct AppsView: View {
                     .disabled(model.selectedResidue.isEmpty)
                 }
                 .padding()
+                if let error = model.errorMessage {
+                    Text(LumaL10n.string(error))
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal)
+                }
                 if let result = model.lastResult {
                     Text(LumaL10n.format(
                         "Last: recovered %@ (%@)",
